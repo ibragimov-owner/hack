@@ -1,0 +1,44 @@
+name: IBRAGIMOV Contribution Art
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  commit-art:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Git config
+        run: |
+          git config user.name "ibragimov-bot"
+          git config user.email "ibragimov@users.noreply.github.com"
+
+      - name: Decide commits (YEAR SAFE)
+        id: art
+        run: |
+          DAY=$(date +%j)
+
+          # vaqtga bog'liq emas, STABIL
+          if [ $((DAY % 2)) -eq 0 ]; then
+            COMMITS=10
+          else
+            COMMITS=1
+          fi
+
+          echo "commits=$COMMITS" >> $GITHUB_OUTPUT
+
+      - name: Do commits
+        run: |
+          for i in $(seq 1 ${{ steps.art.outputs.commits }}); do
+            echo "$(date) IBRAGIMOV" >> grid.txt
+            git add grid.txt
+            git commit -m "IBRAGIMOV contribution $(date +%Y-%m-%d)"
+          done
+          git push
